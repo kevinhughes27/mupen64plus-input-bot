@@ -25,11 +25,18 @@ int socket_connect(char *host, int portno) {
 
     /* create the socket */
     sockfd = socket(AF_INET, SOCK_STREAM, 0);
-    if (sockfd < 0) DebugMessage(M64MSG_ERROR, "ERROR opening socket");
+    if (sockfd < 0) {
+        DebugMessage(M64MSG_ERROR, "ERROR opening socket");
+        return -1;
+    }
 
     /* lookup the ip address */
     server = gethostbyname(host);
-    if (server == NULL) DebugMessage(M64MSG_ERROR, "ERROR, no such host '%s'", host);
+    if (server == NULL) {
+        DebugMessage(M64MSG_ERROR, "ERROR, no such host '%s'", host);
+        close(sockfd);
+        return -1;
+    }
 
     /* fill in the structure */
     memset(&serv_addr, 0, sizeof(serv_addr));
@@ -66,6 +73,13 @@ void clear_controller(int Control) {
 }
 
 void read_controller(int Control) {
+    /* the core polls every controller channel, even ones that are not
+       present/configured - nothing to connect to in that case */
+    if (controller[Control].host[0] == '\0') {
+        clear_controller(Control);
+        return;
+    }
+
     int sockfd = socket_connect(controller[Control].host, controller[Control].port);
 
     if (sockfd == -1) {
@@ -112,6 +126,12 @@ void read_controller(int Control) {
 
     /* parse the http response */
     char *body = strstr(response, "\r\n\r\n");
+    if (body == NULL) {
+        DebugMessage(M64MSG_ERROR, "ERROR malformed response from bot server");
+        clear_controller(Control);
+        close(sockfd);
+        return;
+    }
     body = body + 4;
 
     /* parse the body of the response */
