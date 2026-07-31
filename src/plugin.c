@@ -316,3 +316,42 @@ EXPORT void CALL SDL_KeyDown(int keymod, int keysym)
 EXPORT void CALL SDL_KeyUp(int keymod, int keysym)
 {
 }
+
+/******************************************************************
+  Function: RenderCallback
+  Purpose:  This function is called to allow the plugin to draw
+            on screen.
+  input:    none
+  output:   none
+  note:     Optional since input plugin API 2.1
+*******************************************************************/
+EXPORT void CALL RenderCallback(void)
+{
+}
+
+/******************************************************************
+  Function: SendVRUWord / SetMicState / ReadVRUResults /
+            ClearVRUWords / SetVRUWordMask
+  Purpose:  VRU (Voice Recognition Unit) support, required since
+            input plugin API 2.1. Hey You Pikachu only - the bot
+            has no use for these, so they are no-ops.
+*******************************************************************/
+EXPORT void CALL SendVRUWord(uint16_t length, uint16_t *word, uint8_t lang)
+{
+}
+
+EXPORT void CALL SetMicState(int state)
+{
+}
+
+EXPORT void CALL ReadVRUResults(uint16_t *error_flags, uint16_t *num_results, uint16_t *mic_level, uint16_t *voice_level, uint16_t *voice_length, uint16_t *matches)
+{
+}
+
+EXPORT void CALL ClearVRUWords(uint8_t length)
+{
+}
+
+EXPORT void CALL SetVRUWordMask(uint8_t length, uint8_t *mask)
+{
+}
